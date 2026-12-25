@@ -1,9 +1,6 @@
 package org.jeecg.modules.wms.warehouse.controller;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -15,6 +12,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.query.QueryRuleEnum;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.wms.warehouse.entity.WmsStorageZones;
+import org.jeecg.modules.wms.warehouse.entity.WmsWarehouses;
 import org.jeecg.modules.wms.warehouse.service.IWmsStorageZonesService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -22,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.wms.warehouse.service.IWmsWarehousesService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -38,6 +37,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.jeecg.common.aspect.annotation.AutoLog;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import java.util.Set;
+
 
  /**
  * @Description: 储区表
@@ -52,7 +53,9 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class WmsStorageZonesController extends JeecgController<WmsStorageZones, IWmsStorageZonesService> {
 	@Autowired
 	private IWmsStorageZonesService wmsStorageZonesService;
-	
+
+	@Autowired
+	private IWmsWarehousesService wmsWarehousesService; // 用于根据 warehouseId 批量查仓库名称
 	/**
 	 * 分页列表查询
 	 *
@@ -72,6 +75,26 @@ public class WmsStorageZonesController extends JeecgController<WmsStorageZones, 
         QueryWrapper<WmsStorageZones> queryWrapper = QueryGenerator.initQueryWrapper(wmsStorageZones, req.getParameterMap());
 		Page<WmsStorageZones> page = new Page<WmsStorageZones>(pageNo, pageSize);
 		IPage<WmsStorageZones> pageList = wmsStorageZonesService.page(page, queryWrapper);
+
+		// 1. 收集当前页所有不重复的仓库ID
+		List<WmsStorageZones> records = pageList.getRecords();
+		if (records != null && !records.isEmpty()) {
+			Set<String> warehouseIds = records.stream()
+					.map(WmsStorageZones::getWarehouseId)
+					.filter(oConvertUtils::isNotEmpty)
+					.collect(Collectors.toSet());
+
+			// 2. 一次性批量查出这些仓库，转成 Map<仓库ID, 仓库名称>，避免循环查库
+			if (!warehouseIds.isEmpty()) {
+				Map<String, String> warehouseMap = wmsWarehousesService.listByIds(warehouseIds)
+						.stream()
+						.collect(Collectors.toMap(WmsWarehouses::getId, WmsWarehouses::getWarehouseName));
+
+				// 3. 把中文仓库名回填到每条储区记录上
+				records.forEach(zone -> zone.setWarehouseName(warehouseMap.get(zone.getWarehouseId())));
+			}
+		}
+
 		return Result.OK(pageList);
 	}
 	

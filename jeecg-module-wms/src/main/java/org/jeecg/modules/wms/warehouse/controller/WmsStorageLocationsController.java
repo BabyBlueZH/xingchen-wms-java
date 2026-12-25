@@ -1,9 +1,7 @@
 package org.jeecg.modules.wms.warehouse.controller;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -15,13 +13,18 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.query.QueryRuleEnum;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.wms.warehouse.entity.WmsStorageLocations;
+import org.jeecg.modules.wms.warehouse.entity.WmsStorageZones;
+import org.jeecg.modules.wms.warehouse.entity.WmsWarehouses;
 import org.jeecg.modules.wms.warehouse.service.IWmsStorageLocationsService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.wms.warehouse.service.IWmsStorageZonesService;
+import org.jeecg.modules.wms.warehouse.service.IWmsWarehousesService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -39,6 +42,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.jeecg.common.aspect.annotation.AutoLog;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 
+
  /**
  * @Description: 储位表
  * @Author: jeecg-boot
@@ -52,7 +56,13 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class WmsStorageLocationsController extends JeecgController<WmsStorageLocations, IWmsStorageLocationsService> {
 	@Autowired
 	private IWmsStorageLocationsService wmsStorageLocationsService;
-	
+
+	@Autowired
+	private IWmsWarehousesService wmsWarehousesService; // 批量查仓库名称
+
+	@Autowired
+	private IWmsStorageZonesService wmsStorageZonesService; // 批量查库区名称
+
 	/**
 	 * 分页列表查询
 	 *
@@ -72,6 +82,34 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
         QueryWrapper<WmsStorageLocations> queryWrapper = QueryGenerator.initQueryWrapper(wmsStorageLocations, req.getParameterMap());
 		Page<WmsStorageLocations> page = new Page<WmsStorageLocations>(pageNo, pageSize);
 		IPage<WmsStorageLocations> pageList = wmsStorageLocationsService.page(page, queryWrapper);
+
+		List<WmsStorageLocations> records = pageList.getRecords();
+		if (records != null && !records.isEmpty()) {
+			// 1. 批量回填仓库名称
+			Set<String> warehouseIds = records.stream()
+					.map(WmsStorageLocations::getWarehouseId)
+					.filter(oConvertUtils::isNotEmpty)
+					.collect(Collectors.toSet());
+			if (!warehouseIds.isEmpty()) {
+				Map<String, String> warehouseMap = wmsWarehousesService.listByIds(warehouseIds)
+						.stream()
+						.collect(Collectors.toMap(WmsWarehouses::getId, WmsWarehouses::getWarehouseName));
+				records.forEach(loc -> loc.setWarehouseName(warehouseMap.get(loc.getWarehouseId())));
+			}
+
+			// 2. 批量回填库区名称
+			Set<String> zoneIds = records.stream()
+					.map(WmsStorageLocations::getZoneId)
+					.filter(oConvertUtils::isNotEmpty)
+					.collect(Collectors.toSet());
+			if (!zoneIds.isEmpty()) {
+				Map<String, String> zoneMap = wmsStorageZonesService.listByIds(zoneIds)
+						.stream()
+						.collect(Collectors.toMap(WmsStorageZones::getId, WmsStorageZones::getZoneName));
+				records.forEach(loc -> loc.setZoneName(zoneMap.get(loc.getZoneId())));
+			}
+		}
+
 		return Result.OK(pageList);
 	}
 	
