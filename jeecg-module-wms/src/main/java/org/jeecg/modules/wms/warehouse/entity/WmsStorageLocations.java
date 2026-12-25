@@ -4,10 +4,9 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.*;
 import org.jeecg.common.constant.ProvinceCityArea;
 import org.jeecg.common.util.SpringContextUtils;
 import lombok.Data;
@@ -70,11 +69,22 @@ public class WmsStorageLocations implements Serializable {
     @Schema(description = "库位类型")
     private java.lang.String locationType;
 	/**状态*/
-	@Excel(name = "状态", width = 15, dicCode = "dict_item_status")
-	@Dict(dicCode = "dict_item_status")
+	@Excel(name = "状态", width = 15, dicCode = "wms_status")
+	@Dict(dicCode = "wms_status")// 对齐通用状态字典（创建/启用/禁用）
     @Schema(description = "状态")
     private java.lang.String status;
-	/**所属仓库*/
+
+    /**所属仓库名称（非数据库列，仅给前端列表展示）*/
+    @TableField(exist = false)
+    @Schema(description = "所属仓库名称")
+    private java.lang.String warehouseName;
+
+    /**所属库区名称（非数据库列，仅给前端列表展示）*/
+    @TableField(exist = false)
+    @Schema(description = "所属库区名称")
+    private java.lang.String zoneName;
+
+    /**所属仓库*/
 	@Excel(name = "所属仓库", width = 15)
     @Schema(description = "所属仓库")
     private java.lang.String warehouseId;

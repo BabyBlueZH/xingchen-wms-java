@@ -11,4 +11,29 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IWmsWarehousesService extends IService<WmsWarehouses> {
 
+    /**
+     * 新增仓库
+     */
+    void add(WmsWarehouses wmsWarehouses);
+
+    /**
+     * 修改仓库
+     */
+    void edit(WmsWarehouses wmsWarehouses);
+
+    /**
+     * 启用仓库
+     */
+    void enable(String id);
+
+    /**
+     * 禁用仓库
+     */
+    void disable(String id);
+
+    /**
+     * 安全删除仓库
+     */
+    void deleteById(String id); //仅“创建”状态可删除
+
 }

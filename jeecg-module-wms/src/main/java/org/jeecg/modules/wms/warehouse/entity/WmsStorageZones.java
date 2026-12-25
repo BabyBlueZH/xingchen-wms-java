@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableField;
 import org.jeecg.common.constant.ProvinceCityArea;
 import org.jeecg.common.util.SpringContextUtils;
 import lombok.Data;
@@ -62,14 +63,19 @@ public class WmsStorageZones implements Serializable {
     @Schema(description = "库区名称")
     private java.lang.String zoneName;
 	/**库区类型*/
-	@Excel(name = "库区类型", width = 15)
+	@Excel(name = "库区类型", width = 15,dicCode = "zone_type")
+    @Dict(dicCode = "zone_type") // 告诉框架自动翻译成中文（暂存区/存储区/拣选区），前端用 zoneType_dictText 接收
     @Schema(description = "库区类型")
     private java.lang.String zoneType;
 	/**状态: 创建,禁用, 启用*/
-	@Excel(name = "状态: 创建,禁用, 启用", width = 15, dicCode = "dict_item_status")
-	@Dict(dicCode = "dict_item_status")
+	@Excel(name = "状态: 创建,禁用, 启用", width = 15, dicCode = "wms_status")
+	@Dict(dicCode = "wms_status") // 对齐仓库通用状态字典
     @Schema(description = "状态: 创建,禁用, 启用")
     private java.lang.String status;
+    /**所属仓库名称（仅用于前端列表展示，数据库表里没有这一列）*/
+    @TableField(exist = false)
+    @Schema(description = "所属仓库名称")
+    private java.lang.String warehouseName;
 	/**是否可售库存 0-否, 1-是*/
 	@Excel(name = "是否可售库存 0-否, 1-是", width = 15, dicCode = "yn")
 	@Dict(dicCode = "yn")
