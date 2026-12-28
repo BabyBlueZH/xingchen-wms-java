@@ -1,165 +1,71 @@
+# 星辰 WMS 仓储管理系统（校内综合实训 · 第八组）
 
-JeecgBoot 低代码开发平台
-===============
+> **课程名称**：2026-2027-1《校内综合实训》基于星辰 WMS 的 Java 开发实训  
+> **班级小组**：广东海洋大学 · 信息管理与信息系统 · 信管 1241 班（第八组）  
+> **指导教师**：车向前  
+> **小组成员**：周子皓（`202411671132`，组长）、郑楚周（`202411671128`）、陈杰润（`202411671103`）  
+> **后端仓库**：https://github.com/BabyBlueZH/xingchen-wms-java  
+> **前端仓库**：https://github.com/BabyBlueZH/xingchen-wms-web  
 
-当前最新版本： 3.8.0（发布日期：2025-05-16） 
+---
 
+## 一、项目简介与技术栈
 
-[![AUR](https://img.shields.io/badge/license-Apache%20License%202.0-blue.svg)](https://github.com/zhangdaiscott/jeecg-boot/blob/master/LICENSE)
-[![](https://img.shields.io/badge/Author-北京国炬软件-orange.svg)](http://jeecg.com/aboutusIndex)
-[![](https://img.shields.io/badge/version-3.8.0-brightgreen.svg)](https://github.com/zhangdaiscott/jeecg-boot)
-[![GitHub stars](https://img.shields.io/github/stars/zhangdaiscott/jeecg-boot.svg?style=social&label=Stars)](https://github.com/zhangdaiscott/jeecg-boot)
-[![GitHub forks](https://img.shields.io/github/forks/zhangdaiscott/jeecg-boot.svg?style=social&label=Fork)](https://github.com/zhangdaiscott/jeecg-boot)
+本项目基于 **JeecgBoot 3.8.1 + Spring Boot 3.4.5 + MyBatis-Plus + Vue 3** 前后端分离框架，围绕中小型仓储物流核心场景，重点完成了 **Docker 容器化环境搭建、基础资料与仓库/储区/储位三级空间建模、入库单主从表与状态机审核流转** 等核心功能开发，并对入库收货上架及课程第三章出库主流程进行了业务梳理与拓展衔接。
 
+| 类别 | 实测组件与版本 | 用途 |
+| :--- | :--- | :--- |
+| 后端语言与构建 | Oracle JDK `21.0.4 LTS` / Apache Maven `3.9.11` | 后端业务编译与多模块管理 |
+| 核心框架 | JeecgBoot `3.8.1` / Spring Boot `3.4.5` / MyBatis-Plus | 低代码骨架、分层开发、分页与条件构造 |
+| 数据库 | MySQL `8.0`（Docker 容器 `wms-mysql`，库 `xingchenwms`，149 张表） | 业务数据持久化 |
+| 缓存 | Redis `7.2-alpine`（Docker 容器 `wms-redis`） | 令牌会话、业务编码与 ASN 入库单号原子自增 |
+| 消息队列 | RabbitMQ `3.13-management`（Docker 容器 `wms-rabbitmq`） | 容器编排就绪，预留异步拓展能力 |
+| 前端技术栈 | Vue 3 + TypeScript + Vite + Ant Design Vue（Node `v24.12.0` / pnpm `10.27.0`） | 管理后台页面与前后端联调 |
+| 容器编排 | Docker `29.10.1` / Docker Compose `v5.8.1` | 一键启停 MySQL / Redis / RabbitMQ |
 
+---
 
-项目介绍
------------------------------------
+## 二、快速启动说明
 
-<h3 align="center">Java Low Code Platform for Enterprise web applications</h3>
+1. **一键启动中间件**：在后端项目根目录执行 `docker compose up -d`，确认 `wms-mysql (3306)`、`wms-redis (6379)`、`wms-rabbitmq (5672/15672)` 均为 `healthy`。
+2. **启动后端**：使用 IntelliJ IDEA 运行 `JeecgSystemApplication`（端口 `8080`，上下文路径 `/jeecg-boot`，接口文档 `http://127.0.0.1:8080/jeecg-boot/doc.html`）。
+3. **启动前端**：在前端工程根目录执行 `pnpm install` 后运行 `pnpm dev`，浏览器访问 `http://localhost:3100/` 登录验证。
 
-JeecgBoot 是一款基于代码生成器的`低代码开发平台`！前后端分离架构 SpringBoot2.x和3.x，SpringCloud，Ant Design Vue3，Mybatis-plus，Shiro，JWT，支持微服务。强大的代码生成器让前后端代码一键生成，实现低代码开发!  JeecgBoot 引领新的低代码开发模式(OnlineCoding-> 代码生成器-> 手工MERGE)， 帮助解决Java项目70%的重复工作，让开发更多关注业务。既能快速提高效率，节省研发成本，同时又不失灵活性！
+---
 
+## 三、每日代码提交与迭代进度记录
 
-#### 项目说明
+分支协作规范：`master`（初始基准/里程碑） ← `dev`（每日集成主干） ← `feat/dX-*`（按日功能分支，通过 GitHub Pull Request 审查合并至 `dev`）。
 
-| 项目名                | 说明                     | 
-|--------------------|------------------------|
-| `jeecg-boot`    | 后端源码JAVA（SpringBoot微服务架构）        |
-| `jeecgboot-vue3` | 前端源码VUE3（vue3+vite5+ts最新技术栈）  |
+| 日期 / 阶段 | 后端分支 / PR | 前端分支 / PR | 核心提交与关键改进 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Day 1（12-21 ~ 12-22）** | `feat/d1-env-setup`（PR #1，`7c2c0b4`） | `feat/d1-env-setup` | `a3514bf` 升级 `docker-compose.yml` 编排三大中间件并完成 149 张表核对；`779471c` 补充前后端登录联调验收截图与第八组 3 人名单。 | ✅ 已合入 `dev` |
+| **Day 2（12-23）** | `feat/d2-warehouse-location`（PR #2，`582e220`）<br>`feat/d2-goods-warehouse-codegen`（PR #3，`2cac098`） | `feat/d2-goods-warehouse-codegen`（PR #1，`471e390`） | `e8901b7` 完成货主/商品多货主隔离与仓库/储区/储位 CRUD；`bf6cdb7` 对齐 JeecgBoot Online 代码生成器结构（`goods`/`warehouse`），接入 Redis 原子编码生成；前端新增货主/商品/仓库/储区/储位 Vue 3 页面并跑通联调。 | ✅ 已合入 `dev` |
+| **Day 3（12-25）** | `feat/d3-warehouse-enhance`（PR #4，`6ea063a`） | `feat/d3-warehouse-enhance`（PR #2，`7420ed2`） | `5737958` 完善仓库启用/禁用状态守卫与安全删除（仅创建态可删）、储区关联仓库名批量回填、储位编码防重与仓库/储区双 `Map` 批量回填（消除 N+1）；前端实现仓库启停按钮、储区仓库下拉与储位「仓库 → 储区」二级联动及编辑回显。 | ✅ 已合入 `dev` |
+| **Day 4（12-27 ~ 12-28）** | `feat/d4-inbound-flow`（PR #5，`2e0093e`） | `feat/d4-inbound-flow`（PR #3，`5c744cc`） | `dbb06eb` 实现入库单主从表（`wms_stock_in_orders` / `wms_stock_in_order_items`）、`StringRedisTemplate` 按日生成 `ASN+yyyyMMdd+4位流水`、预计到货日期校验、同单重复商品校验及 `AsnStatusEnum` 状态机审核流转；前端补齐预计到货必填校验、修复删除状态判断并按状态动态显隐操作按钮。 | ✅ 已合入 `dev` |
+| **Day 5（12-28 ~ 12-29）** | `feat/d5-receive-inventory` | `feat/d5-receive-inventory` | 完成收货/上架及库存表结构摸底、梳理课程第三章出库主流程拓展设计，整理实训报告、答辩 PPT 与 README 工程文档。 | 🟡 梳理与答辩阶段 |
 
+---
 
+## 四、关键问题排查与解决记录
 
-技术文档
------------------------------------
+| 序号 | 阶段 | 问题现象 | 排查与解决方案 |
+| :---: | :--- | :--- | :--- |
+| 1 | Day 1 环境搭建 | 启动 `wms-mysql` 容器时提示宿主机 `3306` 端口被占用。 | 排查发现本机已安装并自启了 `MySQL80` 服务；使用管理员权限执行 `Stop-Service MySQL80` 后，Docker Compose 正常启动并健康检查通过。 |
+| 2 | Day 2 架构对齐 | 初期手写 `base` 包与 JeecgBoot Online 代码生成器目录结构不一致，导致前端路由和字典映射难以复用。 | 统一重构对齐为 `org.jeecg.modules.wms.goods` 与 `org.jeecg.modules.wms.warehouse`，保留手写的 Redis 编码与查重逻辑，移除临时 `base` 包。 |
+| 3 | Day 3 性能优化 | 储区/储位列表展示所属仓库名和储区名时，逐条查库会导致 N+1 查询问题。 | 实体增加 `@TableField(exist = false)` 展示字段，Controller 用 Stream 收集本页去重 ID，调用 `listByIds` 一次查出并转 `Map` 内存回填，将单页查询固定压缩为 2 次 SQL。 |
+| 4 | Day 3 前后端联调 | 前端调用仓库启用/禁用 `PUT` 接口时后端 `@RequestParam("id")` 报参数缺失。 | `defHttp.put` 默认将参数放入请求体，补充 `{ joinParamsToUrl: true }` 将 `id` 拼接至 URL 查询串后解决。 |
+| 5 | Day 3 前端回显 | 储位编辑弹窗打开时「所属储区」下拉框显示雪花 ID 而非中文名。 | 编辑弹窗打开时尚未触发仓库 `onChange`，库区下拉选项为空；在 `WmsStorageLocationsModal.vue` 的 `useModalInner` 中按 `record.warehouseId` 主动预加载库区选项并调用 `updateSchema` 后恢复中文回显。 |
+| 6 | Day 4 编译与联调 | ① `AsnStatusEnum` 漏加 `@Getter` 导致 `getCode()` 编译报红；② 前端入库单操作列对已审核单据仍展示编辑/删除按钮。 | ① 补齐 Lombok `@Getter` 注解并校验枚举守卫方法；② 前端改造操作列配置，严格按 `INITIAL / REJECTED / SUBMITTED` 动态控制按钮显隐。 |
 
-- 官方网站：  [http://www.jeecg.com](http://www.jeecg.com)
-- 新手指南： [快速入门](http://www.jeecg.com/doc/quickstart)
-- QQ交流群 ： ⑩716488839、⑨808791225、其他(满)
-- 在线演示 ：  [在线演示](http://boot3.jeecg.com)   | [APP演示](http://jeecg.com/appIndex)
-> 演示系统的登录账号密码，请点击 [获取账号密码](http://jeecg.com/doc/demo) 获取 
+---
 
+## 五、组内联调与三人分工说明
 
+| 成员姓名 | 学号 | 角色定位 | 主要负责模块与组内联调职责 |
+| :--- | :--- | :--- | :--- |
+| **周子皓** | `202411671132` | 组长 / 核心后端 / 主讲 | Docker 环境搭建、仓库/储区/储位核心开发（防重与批量回填）、入库单主从表与状态机实现、GitHub 分支与 PR 集成、答辩主讲 |
+| **郑楚周** | `202411671128` | 基础资料与测试数据 | 货主/商品 SKU 基础资料维护、数据库表结构核对与测试样本数据录入、实训文档辅助整理 |
+| **陈杰润** | `202411671103` | 前端联调与功能测试 | Vue 3 管理端菜单配置与页面联调、仓库启停/储位二级联动表单核对、核心用例测试验收与运行截图整理 |
 
-启动项目
------------------------------------
-
-- [IDEA启动前后端项目](https://help.jeecg.com/java/setup/idea/startup)
-- [Docker一键启动前后端](https://help.jeecg.com/java/docker/quick)
-
-
-微服务启动
------------------------------------
-- [单体快速切换微服务](https://help.jeecg.com/java/springcloud/switchcloud/monomer)
-- [Docker启动微服务后台](https://help.jeecg.com/java/docker/springcloud)
-
-
-
-技术架构：
------------------------------------
-
-#### 后端
-
-- IDE建议： IDEA (必须安装lombok插件 )
-- 语言：Java 8+ (支持17)
-- 依赖管理：Maven
-- 基础框架：Spring Boot 2.7.18
-- 微服务框架： Spring Cloud Alibaba 2021.0.1.0
-- 持久层框架：MybatisPlus 3.5.3.2
-- 报表工具： JimuReport 1.9.4
-- 安全框架：Apache Shiro 1.12.0，Jwt 3.11.0
-- 微服务技术栈：Spring Cloud Alibaba、Nacos、Gateway、Sentinel、Skywalking
-- 数据库连接池：阿里巴巴Druid 1.1.24
-- 日志打印：logback
-- 缓存：Redis
-- 其他：autopoi, fastjson，poi，Swagger-ui，quartz, lombok（简化代码）等。
-- 默认数据库脚本：MySQL5.7+
-- [其他数据库，需要自己转](https://my.oschina.net/jeecg/blog/4905722)
-
-
-#### 前端
-
-- 前端IDE建议：WebStorm、Vscode
-- 采用 Vue3.0+TypeScript+Vite+Ant-Design-Vue等新技术方案，包括二次封装组件、utils、hooks、动态菜单、权限校验、按钮级别权限控制等功能
-- 最新技术栈：Vue3.0 + TypeScript + Vite5 + ant-design-vue4 + pinia + echarts + unocss + vxe-table + qiankun + es6
-- 依赖管理：node、npm、pnpm
-
-
-
-#### 支持库
-
-|  数据库   |  支持   |
-| --- | --- |
-|   MySQL   |  √   |
-|  Oracle11g   |  √   |
-|  Sqlserver2017   |  √   |
-|   PostgreSQL   |  √   |
-|   MariaDB   |  √   |
-|   达梦   |  √   |
-|   人大金仓   |  √   |
-|   TiDB   |  √   |
-
-
-
- 
-## 微服务解决方案
-
-
-- 1、服务注册和发现 Nacos √
-- 2、统一配置中心 Nacos  √
-- 3、路由网关 gateway(三种加载方式) √
-- 4、分布式 http feign √
-- 5、熔断降级限流 Sentinel √
-- 6、分布式文件 Minio、阿里OSS √ 
-- 7、统一权限控制 JWT + Shiro √
-- 8、服务监控 SpringBootAdmin√
-- 9、链路跟踪 Skywalking   [参考文档](https://help.jeecg.com/java/springcloud/super/skywarking)
-- 10、消息中间件 RabbitMQ  √
-- 11、分布式任务 xxl-job  √ 
-- 12、分布式事务 Seata
-- 13、轻量分布式日志 Loki+grafana套件
-- 14、支持 docker-compose、k8s、jenkins
-- 15、CAS 单点登录   √
-- 16、路由限流   √
-
-
-
-后台目录结构
------------------------------------
-```
-项目结构
-├─jeecg-boot-parent（父POM： 项目依赖、modules组织）
-│  ├─jeecg-boot-base-core（共通模块： 工具类、config、权限、查询过滤器、注解等）
-│  ├─jeecg-module-demo    示例代码
-│  ├─jeecg-module-system  System系统管理目录
-│  │  ├─jeecg-system-biz    System系统管理权限等功能
-│  │  ├─jeecg-system-start  System单体启动项目(8080）
-│  │  ├─jeecg-system-api    System系统管理模块对外api
-│  │  │  ├─jeecg-system-cloud-api   System模块对外提供的微服务接口
-│  │  │  ├─jeecg-system-local-api   System模块对外提供的单体接口
-│  ├─jeecg-server-cloud           --微服务模块
-     ├─jeecg-cloud-gateway       --微服务网关模块(9999)
-     ├─jeecg-cloud-nacos       --Nacos服务模块(8848)
-     ├─jeecg-system-cloud-start  --System微服务启动项目(7001)
-     ├─jeecg-demo-cloud-start    --Demo微服务启动项目(7002)
-     ├─jeecg-visual
-        ├─jeecg-cloud-monitor       --微服务监控模块 (9111)
-        ├─jeecg-cloud-xxljob        --微服务xxljob定时任务服务端 (9080)
-        ├─jeecg-cloud-sentinel     --sentinel服务端 (9000)
-        ├─jeecg-cloud-test           -- 微服务测试示例（各种例子）
-           ├─jeecg-cloud-test-more         -- 微服务测试示例（feign、熔断降级、xxljob、分布式锁）
-           ├─jeecg-cloud-test-rabbitmq     -- 微服务测试示例（rabbitmq）
-           ├─jeecg-cloud-test-seata          -- 微服务测试示例（seata分布式事务）
-           ├─jeecg-cloud-test-shardingsphere    -- 微服务测试示例（分库分表）
-```
-
-
-
-
-#### 微服务架构图
-![微服务架构图](https://jeecgos.oss-cn-beijing.aliyuncs.com/files/jeecgboot_springcloud2022.png "在这里输入图片标题")
-
-
-
-
-
+- **组内联调流程**：后端每日开发完先用 Knife4j（`/jeecg-boot/doc.html`）自测接口与异常提示，再通知前端联调页面表单、状态按钮与二级联动，测试样本与联调截图统一归档至 `docs/daily/` 目录。
